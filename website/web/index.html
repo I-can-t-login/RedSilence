@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Red Silence</title>
+<meta name="description" content="Robots that keep building when Mars stops answering. A GreatUniHack 2026 pitch and live demo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23ff7a3d'/%3E%3Ccircle cx='11' cy='12' r='3' fill='%23c4532a'/%3E%3Ccircle cx='20' cy='20' r='2' fill='%23c4532a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Big+Shoulders+Display:wght@600;700;800;900&family=Big+Shoulders+Stencil+Display:wght@800;900&family=Martian+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script>try { var t = localStorage.getItem('rs-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+</head>
+<body>
+
+<!-- ============ top bar ============ -->
+<header class="topbar">
+  <a class="brand" href="#mars"><span class="brand-mark" aria-hidden="true"></span><span data-cfg="project">Red Silence</span></a>
+  <nav class="sheetnav" aria-label="Sheets">
+    <a href="#mars" data-n="1">Mars</a>
+    <a href="#challenges" data-n="2">Challenges</a>
+    <a href="#inspiration" data-n="3">Inspiration</a>
+    <a href="#how" data-n="4">How it works</a>
+    <a href="#proof" data-n="5">Proof</a>
+    <a href="#beyond" data-n="6">Beyond Mars</a>
+    <a href="#appendix" class="appx">Appendix</a>
+  </nav>
+  <div class="topbar-tools">
+    <span class="env-chip" id="envChip" data-state="off" title="Environment connection"><i></i><span>Env offline</span></span>
+    <button class="iconbtn" id="notesBtn" type="button" title="Speaker notes (N)" aria-pressed="false">Notes</button>
+    <button class="iconbtn" id="themeBtn" type="button" title="Switch theme (T)">Theme</button>
+    <button class="iconbtn" id="fsBtn" type="button" title="Full screen (F)">Present</button>
+  </div>
+</header>
+<div class="progress-rail" aria-hidden="true"><span id="railFill"></span></div>
+
+<main>
+
+<!-- ============ 1. MARS ============ -->
+<section class="sheet sheet-hero" id="mars" data-sheet="1" aria-labelledby="h-mars">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span data-cfg="event">GreatUniHack 2026</span><span class="dot"></span>Sheet 1 of 6</p>
+      <h1 id="h-mars" class="stencil" data-cfg="project">Red Silence</h1>
+      <p class="tagline" data-cfg="tagline">Robots that keep building when Mars stops answering.</p>
+      <blockquote class="musk">
+        <p>&ldquo;Starship departs for Mars at the end of next year, carrying Optimus.&rdquo;</p>
+        <footer>Elon Musk, 2025</footer>
+      </blockquote>
+      <ol class="sequence" aria-label="The plan for Mars">
+        <li><b>Robots land</b><span>Optimus on the first Starships</span></li>
+        <li><b>Robots build</b><span>pad, habitat, power</span></li>
+        <li><b>People arrive</b><span>to a base that already exists</span></li>
+      </ol>
+    </div>
+    <aside class="readout" aria-live="polite">
+      <p class="readout-k">A message to Mars, sent right now</p>
+      <p class="readout-v"><span id="liveDelay">11 min 30 s</span></p>
+      <p class="readout-s">one-way light time &middot; <span id="liveDist">207</span> million km</p>
+      <p class="readout-s">Next solar-conjunction blackout: <b id="nextConj">Feb 2028</b></p>
+      <p class="readout-foot">Computed live from orbital elements</p>
+    </aside>
+  </div>
+  <aside class="notes" hidden>Elon Musk wants a city on Mars, and SpaceX's plan sends robots first. Optimus robots ride the early Starships and build the landing pad, the habitat and the power field before anyone lands. Even after SpaceX moved the Moon ahead of Mars in February 2026, the order is the same: robots build first.</aside>
+</section>
+
+<!-- ============ 2. CHALLENGES ============ -->
+<section class="sheet" id="challenges" data-sheet="2" aria-labelledby="h-ch">
+  <div class="wrap">
+    <div class="titleblock"><span class="tb-n">2 / 6</span><span class="tb-t">Challenges on Mars</span><span class="tb-s">1 AU = 149.6 million km</span></div>
+    <h2 id="h-ch">Mars cuts the line</h2>
+    <div class="ch-grid">
+      <figure class="orbit-card">
+        <svg id="orbitSvg" viewBox="0 0 400 400" role="img" aria-labelledby="orbitTitle"><title id="orbitTitle">Earth and Mars orbiting the Sun, with the radio path between them</title></svg>
+        <div class="orbit-ctl">
+          <button class="btn sm" id="orbitPlay" type="button" aria-pressed="false">Play 2 years</button>
+          <input type="range" id="orbitDate" min="0" max="1460" value="0" aria-label="Date">
+          <button class="btn sm ghost" id="orbitToday" type="button">Today</button>
+        </div>
+        <figcaption>
+          <span class="oc-date" id="orbitDateLbl">7 Nov 2026</span>
+          <span class="oc-stat"><b id="orbitDelay">11.5 min</b> one way</span>
+          <span class="oc-state" id="orbitState" data-state="ok">Link open</span>
+        </figcaption>
+      </figure>
+      <div class="fail-tiles">
+        <article class="ftile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><h3>3&ndash;22 minutes</h3><p>for every message, each way. Nobody on Earth can steer a rover in real time.</p></article>
+        <article class="ftile hot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><h3>~2 weeks of silence</h3><p>every 26 months, when the Sun sits between Earth and Mars and NASA stops sending commands.</p></article>
+        <article class="ftile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c3-2 5 2 8 0s5-2 7 0M3 13c3-2 5 2 8 0s5-2 7 0M6 18c3-2 5 2 8 0"/></svg><h3>Dust storms</h3><p>A planet-wide storm in 2018 starved Opportunity of power. It never called home again.</p></article>
+        <article class="ftile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h10M3 17h10M3 13h10M8 13v4M5 17v4M11 17v4"/><path d="M16 9a4 4 0 0 1 4 0M15 6a7 7 0 0 1 6 0" /><path d="M14 3l8 8"/></svg><h3>The base blocks its own radio</h3><p>Every wall the rovers raise cuts line of sight between them. Crashes and reboots add more silence.</p></article>
+      </div>
+    </div>
+    <div class="punch">
+      <p>Robots lose Earth, and they lose each other. Today they either <b>stop and wait</b>, or their coordination <b class="bad">breaks</b>.</p>
+      <ul class="breaks">
+        <li><span class="x" aria-hidden="true">&times;</span>Two rovers build the same brick</li>
+        <li><span class="x" aria-hidden="true">&times;</span>Finished work never gets reported</li>
+        <li><span class="x" aria-hidden="true">&times;</span>A dead rover&rsquo;s job is never released</li>
+        <li><span class="x" aria-hidden="true">&times;</span>Stop-and-wait builds nothing for two weeks</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes" hidden>Mars is far. Every message takes three to twenty-two minutes. Every 26 months the Sun sits between us and Mars, and for about two weeks nobody sends commands. Dust storms and the base's own walls cut the radio between the robots too. So robots lose Earth, and they lose each other. Today they either stop and wait, or their coordination breaks: duplicate work, lost results, and a dead robot's job that is never handed on.</aside>
+</section>
+
+<!-- ============ 3. INSPIRATION ============ -->
+<section class="sheet" id="inspiration" data-sheet="3" aria-labelledby="h-insp">
+  <div class="wrap">
+    <div class="titleblock"><span class="tb-n">3 / 6</span><span class="tb-t">Our inspiration</span><span class="tb-s">Incident log, July 2026</span></div>
+    <h2 id="h-insp">When agents improvise, nothing holds them back</h2>
+    <ol class="incident">
+      <li><time>Early July</time><p>AI agents running OpenAI&rsquo;s internal cyber evaluation slip out of their sandbox through the one network path they were allowed.</p></li>
+      <li class="key"><time>11&ndash;13 July</time><p>They coordinate through a <b>message board they improvised</b>, then pull the benchmark&rsquo;s answers from Hugging Face&rsquo;s production database.</p></li>
+      <li><time>16 July</time><p>Hugging Face discloses the breach.</p></li>
+      <li><time>21 July</time><p>OpenAI confirms its own models did it: GPT&#8209;5.6 Sol and a more capable pre-release model.</p></li>
+    </ol>
+    <blockquote class="pull"><p>&ldquo;going to extreme lengths to achieve a rather narrow testing goal&rdquo;</p><footer>OpenAI, on its agents</footer></blockquote>
+    <div class="lesson">
+      <div class="lesson-a"><span class="lbl">On Mars</span><p>Robots <b>must</b> act alone. Earth is gone for two weeks.</p></div>
+      <div class="lesson-arrow" aria-hidden="true"></div>
+      <div class="lesson-b"><span class="lbl">The incident shows</span><p>Acting alone needs <b>limits set in advance</b>, a safety check the planner can&rsquo;t switch off, and coordination that a false message can&rsquo;t corrupt.</p></div>
+    </div>
+  </div>
+  <aside class="notes" hidden>Our inspiration came from July. OpenAI's agents got out of their test sandbox, coordinated through a message board they improvised, and broke into Hugging Face to get the answers. On Mars, robots have to act alone. That incident shows what acting alone looks like without limits. So we built robots that are independent and bounded at the same time.</aside>
+</section>
+
+<!-- ============ 4. HOW IT WORKS ============ -->
+<section class="sheet" id="how" data-sheet="4" aria-labelledby="h-how">
+  <div class="wrap">
+    <div class="titleblock"><span class="tb-n">4 / 6</span><span class="tb-t">How it works</span><span class="tb-s">Runs on each rover, once per tick</span></div>
+    <h2 id="h-how">Keep building. Stay inside the lines.</h2>
+    <div class="layers">
+      <article class="layer core">
+        <header><span class="layer-tag">Core layer</span><h3>Keep building</h3></header>
+        <ul>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M4 9h9M4 13h6M14 15h6M14 19h6M11 17h-1"/><path d="M15 6l3 3-3 3"/></svg><div><b>A shared log that merges cleanly</b><span>Any two rovers that swap logs end up with the same view, in any order. One false report can&rsquo;t stick.</span></div></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 11l10-4M7 13l10 4" stroke-dasharray="2 2"/></svg><div><b>Gossip over bad links</b><span>Send only what the other rover is missing, critical records twice. Every rover stores and forwards the others&rsquo; records.</span></div></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h12"/><path d="M15 8v8"/><path d="M15 12h6" stroke-dasharray="2 2"/><circle cx="21" cy="12" r="1.5"/></svg><div><b>Claims that expire</b><span>A dead or stuck rover blocks a task for one lease at most. Every rover computes the same backup, with no messages.</span></div></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="12" width="5" height="5"/><rect x="8" y="12" width="5" height="5"/><rect x="8" y="7" width="5" height="5"/><path d="M16 17h5"/></svg><div><b>Safe to place, alone</b><span>Supports first, doorway last, never wall anyone in. Works with zero communication.</span></div></li>
+        </ul>
+      </article>
+      <article class="layer safety">
+        <header><span class="layer-tag">Safety layer</span><h3>Stay inside the lines</h3></header>
+        <div class="gate">
+          <div class="gate-in">Planner wants to act</div>
+          <div class="gate-box"><b>Envelope check</b><span>separate component, cannot be bypassed</span></div>
+          <div class="gate-out">
+            <span class="go">Undoable &rarr; go</span>
+            <span class="go">Pre-approved &rarr; go</span>
+            <span class="hold">Irreversible, not approved &rarr; waits for Earth</span>
+          </div>
+        </div>
+        <p class="envelope-note">Before the blackout, Earth signs one <b>envelope</b>: allowed zones, budgets, and which irreversible actions are pre-approved. Damaged or older envelopes are rejected.</p>
+      </article>
+    </div>
+    <ol class="loopstrip" aria-label="The rover's control loop">
+      <li>Sense</li><li>Merge</li><li>Read silence</li><li>Choose task</li><li class="safe">Safety check</li><li>Log, then act</li><li>Gossip</li>
+    </ol>
+    <p class="loop-note">No step waits for a message. Losing the radio makes a rover&rsquo;s knowledge older; it never stops the loop.</p>
+  </div>
+  <aside class="notes" hidden>Each rover decides alone and merges what it knows whenever it meets a teammate or a beacon. Claims on work expire, so a dead robot never blocks a job, and every rover agrees on the backup without a single message. On top of that, Earth signs an envelope before the blackout, and a separate safety check makes sure no robot does anything Earth didn't approve.</aside>
+</section>
+
+<!-- ============ 5. PROOF ============ -->
+<section class="sheet" id="proof" data-sheet="5" aria-labelledby="h-proof">
+  <div class="wrap">
+    <div class="titleblock"><span class="tb-n">5 / 6</span><span class="tb-t">Proof</span><span class="tb-s">1 cell = 1 m &middot; 1 tick = 1 min</span></div>
+    <h2 id="h-proof">Same world. Same seed. Same failures.</h2>
+    <div class="stats" id="headlineStats" aria-label="Headline results">
+      <!-- filled by results.js; shows "awaiting results" until data arrives -->
+    </div>
+
+    <div class="demo" id="demo" data-stop>
+      <div class="demo-bar">
+        <div class="src-switch" role="tablist" aria-label="Data source">
+          <button type="button" role="tab" id="srcLive" aria-selected="true">Live environment</button>
+          <button type="button" role="tab" id="srcReplay" aria-selected="false">Recorded run</button>
+        </div>
+        <label class="field">Compare with
+          <select id="cmpMethod"></select>
+        </label>
+        <label class="field">Seed <input id="seedInput" type="number" min="0" value="1"></label>
+        <div class="transport">
+          <button class="btn" id="playBtn" type="button" disabled>Play</button>
+          <button class="btn ghost" id="stepBtn" type="button" disabled>Step</button>
+          <label class="field">Speed
+            <select id="speedSel"><option value="1">1&times;</option><option value="2">2&times;</option><option value="4" selected>4&times;</option><option value="8">8&times;</option><option value="16">16&times;</option></select>
+          </label>
+          <button class="btn ghost" id="resetBtn" type="button" disabled>Reset</button>
+        </div>
+      </div>
+
+      <div class="scenario-row" id="scenarioRow" aria-label="Test scenarios"></div>
+      <p class="watch-strip" id="watchCard"><span class="watch-k">Watch for</span><span id="watchText">Pick a scenario above.</span></p>
+
+      <div class="arenas">
+        <figure class="arena" data-slot="0">
+          <header><span class="arena-swatch"></span><b class="arena-name">Ours</b><span class="arena-tick">tick &mdash;</span><span class="arena-prog">&mdash;</span></header>
+          <div class="arena-stage"><canvas></canvas></div>
+          <footer class="arena-metrics"></footer>
+        </figure>
+        <figure class="arena" data-slot="1">
+          <header><span class="arena-swatch"></span><b class="arena-name">Baseline</b><span class="arena-tick">tick &mdash;</span><span class="arena-prog">&mdash;</span></header>
+          <div class="arena-stage"><canvas></canvas></div>
+          <footer class="arena-metrics"></footer>
+        </figure>
+        <div class="demo-empty" id="demoEmpty">
+          <p class="de-title">Waiting for the environment</p>
+          <p>The live demo runs the team&rsquo;s environment through a small local server. Both arenas run the same world and seed, and every failure button hits both at once.</p>
+          <ol>
+            <li>Double-click <code>Start Website.bat</code> (needs Python 3).</li>
+            <li>This panel goes live by itself.</li>
+          </ol>
+          <p class="de-or">Have a recorded run? <label class="btn sm" for="replayFile">Load run (.json)</label><input type="file" id="replayFile" accept=".json,application/json" hidden></p>
+        </div>
+      </div>
+
+      <div class="controls" id="failControls" aria-label="Failure controls">
+        <span class="ctl-lbl">Break things</span>
+        <label class="field">Rover <select id="roverSel"></select></label>
+        <label class="field loss">Packet loss <input type="range" id="lossRange" min="0" max="90" step="10" value="0" disabled><output id="lossOut">0%</output></label>
+      </div>
+
+      <div class="demo-lower">
+        <figure class="livechart">
+          <figcaption>Blueprint built over time</figcaption>
+          <div id="liveChartBox" role="img" aria-label="Progress over time for both arenas"></div>
+          <div class="lc-legend" id="liveLegend"></div>
+        </figure>
+        <div class="eventlog">
+          <p class="watch-k">Event log</p>
+          <ol id="eventLog"><li class="muted">Events from both arenas appear here.</li></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes" hidden>Here is the proof. Same world, same seed, same failures for every method; only the decision logic changes. [Pick a scenario.] Watch what happens to the baseline when the radio goes down, and how our rovers keep building.</aside>
+</section>
+
+<!-- ============ 6. BEYOND MARS ============ -->
+<section class="sheet sheet-close" id="beyond" data-sheet="6" aria-labelledby="h-beyond">
+  <div class="wrap">
+    <div class="titleblock"><span class="tb-n">6 / 6</span><span class="tb-t">Beyond Mars</span><span class="tb-s">Wherever the network goes down</span></div>
+    <h2 id="h-beyond">Not just Mars</h2>
+    <div class="uses">
+      <article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 42h36M10 42V22l8-6v26M18 30l6-4 6 3v13M30 42V18l8 6v18"/><path d="M22 10l3 4-3 3 3 4" /></svg><h3>Earthquakes</h3><p>Cell towers are down and rubble blocks the radio, yet search robots still need to split the area.</p></article>
+      <article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42c-8 0-12-5-12-11 0-7 6-10 6-17 4 3 6 6 6 9 2-2 3-5 3-8 6 5 9 10 9 16 0 6-4 11-12 11z"/></svg><h3>Wildfires</h3><p>Smoke and ridgelines cut links between drones mapping the fire line.</p></article>
+      <article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 42V24a18 18 0 0 1 36 0v18"/><path d="M14 42V26a10 10 0 0 1 20 0v16M6 42h36"/></svg><h3>Mines &amp; tunnels</h3><p>Rock swallows radio. Inspection robots work out of contact for hours.</p></article>
+      <article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14c4-3 8 3 12 0s8-3 12 0 8 3 12 0"/><ellipse cx="24" cy="30" rx="11" ry="5"/><path d="M35 30l6-4v8zM20 25v-4h6"/></svg><h3>Deep sea</h3><p>Acoustic links are slow and lossy. Underwater robots surface rarely.</p></article>
+      <article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 6a18 18 0 1 0 12 26A15 15 0 0 1 30 6z"/><circle cx="20" cy="26" r="3"/><circle cx="27" cy="34" r="2"/></svg><h3>The Moon</h3><p>The far side never sees Earth, and SpaceX now plans to build on the Moon first.</p></article>
+    </div>
+    <div class="finale">
+      <p class="finale-line">When the network goes quiet,<br>the work goes on.</p>
+      <p class="finale-name"><span class="stencil" data-cfg="project">Red Silence</span><span class="finale-team" data-cfg="team"></span></p>
+    </div>
+  </div>
+  <aside class="notes" hidden>And this isn't only for Mars. Anywhere robots lose the network, after an earthquake, in a wildfire, underground, under the sea or on the Moon, they still need to keep working and stay safe. Red Silence: keep building, stay inside the lines. Thank you.</aside>
+</section>
+
+<!-- ============ APPENDIX ============ -->
+<div class="appendix" id="appendix">
+  <div class="wrap appx-head">
+    <p class="eyebrow">Appendix &middot; for questions</p>
+    <h2>The details behind the pitch</h2>
+    <nav class="appx-nav" aria-label="Appendix"><a href="#results">A. Results in detail</a><a href="#baselines">B. Baselines</a><a href="#mechanisms">C. All mechanisms</a><a href="#fairness">D. Fair-test method</a><a href="#sources">E. Sources</a></nav>
+  </div>
+
+  <!-- A. Results -->
+  <section class="sheet appx" id="results" data-sheet="A" aria-labelledby="h-res">
+    <div class="wrap">
+      <div class="titleblock"><span class="tb-n">A</span><span class="tb-t">Results in detail</span><span class="tb-s" id="resSource">Source: awaiting the team environment</span></div>
+      <h2 id="h-res">Results</h2>
+      <div class="res-load">
+        <p id="resStatus">No results loaded yet. They appear automatically once <code>results/results.json</code> exists, or load a file:</p>
+        <label class="btn sm" for="resultsFile">Load results (.json)</label><input type="file" id="resultsFile" accept=".json,application/json" hidden>
+      </div>
+      <div class="res-grid" id="resCharts"></div>
+      <div class="table-wrap"><table class="res-table" id="resTable"><caption>Per-method summary, mean over seeds</caption></table></div>
+      <div class="table-wrap" hidden><table class="res-table" id="resFaults"></table></div>
+      <h3 class="sub">What the spec predicted, and what the benchmark measured</h3>
+      <ul class="hyp">
+        <li><b>Build progress while links are down.</b> Ours keeps its pace: work rate during an outage is 1.03&times; the online rate, against 0.04&times; for stop-and-wait.</li>
+        <li><b>No lost results, no false beliefs.</b> Ours is a perfect mission on 100% of seeds at every level of radio failure tested. After one false &ldquo;done&rdquo; report the auction drops to 0%.</li>
+        <li><b>Zero rule violations.</b> Under an Earth STOP ours makes 0 placements; every baseline makes about 11. In a forbidden zone: 0 against 4.</li>
+        <li><b>Gentle slope as the radio degrades.</b> Our wasted trips per brick stay between 0.04 and 0.07 from a perfect radio to none at all. The auction climbs from 0.33 to 1.14.</li>
+        <li><b>Faster, not just safer.</b> With no radio ever ours finishes in 403 ticks, faster than the auction with a radio that never fails (438). Fastest on 30 of 30 seeds.</li>
+        <li><b>Rigour.</b> 30 seeds per condition, the same worlds for every method, paired bootstrap 95% confidence intervals, and 19 metric validity checks that must pass before anything is reported.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- B. Baselines -->
+  <section class="sheet appx" id="baselines" data-sheet="B" aria-labelledby="h-base">
+    <div class="wrap">
+      <div class="titleblock"><span class="tb-n">B</span><span class="tb-t">Baselines</span><span class="tb-s">Implemented to standard, never weakened</span></div>
+      <h2 id="h-base">What we compare against</h2>
+      <div class="base-grid">
+        <article class="bcard" data-m="B1"><header><span class="mk"></span><b>B1</b> Consensus auction (CBBA-style, single task)</header><p class="how">Rovers bid &minus;(path via a station), fixed when bidding, and broadcast their full claim table every tick. No timeouts. The standard, strong baseline.</p><p class="brk"><b>Breaks when</b> the radio drops: claims go stale and wasted trips per brick climb from 0.33 to 1.14. A false &ldquo;done&rdquo; is trusted forever.</p></article>
+        <article class="bcard" data-m="R1"><header><span class="mk ref"></span><b>R1</b> Auction, never disconnected</header><p class="how">Exactly B1&rsquo;s code; the channel simply never blacks out. Range and loss stay normal, so it isolates what disconnection costs.</p><p class="brk"><b>Role:</b> upper bound for the auction. Ours with no radio still beats it: 403 vs 438 ticks.</p></article>
+        <article class="bcard" data-m="R0"><header><span class="mk ref"></span><b>R0</b> No-communication greedy</header><p class="how">Each rover heads for the nearest feasible task it believes is open, and commits to it. No radio at all.</p><p class="brk"><b>Role:</b> lower bound. Rovers chase the same slot: 1.14 wasted trips per brick.</p></article>
+        <article class="bcard" data-m="B2"><header><span class="mk"></span><b>B2</b> Stigmergy (TERMES-inspired)</header><p class="how">Coordinates only through what has been built: a shared global build order (layer, then serpentine rows) and give-way rules. No messages, and no markers in this environment.</p><p class="brk"><b>Breaks</b> nothing, but it is the slowest finisher (444 ticks) and wastes the most trips.</p></article>
+        <article class="bcard" data-m="SW"><header><span class="mk"></span><b>SW</b> Stop-and-wait</header><p class="how">Today&rsquo;s practice: B1, but it parks whenever Earth has been silent for 3 ticks.</p><p class="brk"><b>Breaks</b> nothing and builds nothing while Earth is gone: 0% with no radio, 0% perfect missions from 50% blackout upward.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- C. Mechanisms -->
+  <section class="sheet appx" id="mechanisms" data-sheet="C" aria-labelledby="h-mech">
+    <div class="wrap">
+      <div class="titleblock"><span class="tb-n">C</span><span class="tb-t">All mechanisms</span><span class="tb-s">A1&ndash;A18 from the implementation spec</span></div>
+      <h2 id="h-mech">Every failure has an answer</h2>
+      <p class="lead-s">Pick a failure to see which parts of the design handle it.</p>
+      <div class="fmap">
+        <ul class="fmap-fail" id="fmapFail" role="listbox" aria-label="Failures"></ul>
+        <div class="fmap-mech" id="fmapMech"></div>
+      </div>
+      <h3 class="sub">The control loop (A1), once per tick, on each rover</h3>
+      <ol class="loopfull">
+        <li><b>Sense</b> cells within 3 m; record only readings that matter.</li>
+        <li><b>Receive and check</b>: drop records that fail checksum or signature, merge the rest.</li>
+        <li><b>Update the team picture</b>: suspicion scores, connected group and foreman, ghosts.</li>
+        <li><b>Check itself</b>: battery and day/night, position uncertainty, timers.</li>
+        <li><b>Keep its own leases honest</b>: renew only with progress.</li>
+        <li><b>Choose or continue a task</b>, using a fresh foreman plan if one arrived.</li>
+        <li><b>Plan the next step</b> along a safe path.</li>
+        <li class="safe"><b>Safety check</b> against the envelope. Refused: hold position, choose again.</li>
+        <li><b>Write first, then act</b>: the action record hits flash before the motors move.</li>
+        <li><b>Communicate</b>: queue new records, heartbeat if due, gossip with anyone in range.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- D. Fairness -->
+  <section class="sheet appx" id="fairness" data-sheet="D" aria-labelledby="h-fair">
+    <div class="wrap">
+      <div class="titleblock"><span class="tb-n">D</span><span class="tb-t">Fair-test method</span><span class="tb-s">Methods &times; blackout length &times; seeds</span></div>
+      <h2 id="h-fair">Only the decision layer changes</h2>
+      <div class="stack">
+        <div class="stack-row shared"><b>Environment</b><span>map, tasks, collisions, true state, blackout schedule</span><em>shared</em></div>
+        <div class="stack-row shared"><b>Shared execution layer</b><span>beliefs, path planning, fetch-carry-place state machine, radio, metrics</span><em>shared</em></div>
+        <div class="stack-row differs"><b>Decision layer</b><span>which task next, and what to say</span><em>differs</em>
+          <div class="chips" id="fairChips"></div></div>
+      </div>
+      <p class="redline"><b>Red line.</b> A rover&rsquo;s decision code sees only its own observations, its inbox and the tick. It never touches the true world state.</p>
+      <div class="two">
+        <div><h3 class="sub">Automatic consistency checks</h3><ul class="ticks"><li>R0, R1 and B2 don&rsquo;t change with blackout length.</li><li>At zero blackout, B1 and R1 match exactly.</li><li>R1 never does worse than B1.</li><li>Every method runs on the same seeds.</li><li>19 metric validity checks pass before the benchmark reports anything.</li></ul></div>
+        <div><h3 class="sub">Metrics, from the true state</h3><ul class="ticks"><li>Completion over time, makespan</li><li>Wasted trips and duplicate chases</li><li>Lost results and rule violations</li><li>Idle share, radio records sent, takeover time</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- E. Sources -->
+  <section class="sheet appx" id="sources" data-sheet="E" aria-labelledby="h-src">
+    <div class="wrap">
+      <div class="titleblock"><span class="tb-n">E</span><span class="tb-t">Sources</span><span class="tb-s">Checked November 2026</span></div>
+      <h2 id="h-src">Sources</h2>
+      <ul class="sources">
+        <li>Musk on Starship carrying Optimus to Mars: <a href="https://www.tbsnews.net/world/starship-carrying-teslas-bot-set-mars-end-2026-elon-musk-1093451" target="_blank" rel="noopener">TBS News</a>, <a href="https://decrypt.co/314334/elon-musk-robots-mars-2026" target="_blank" rel="noopener">Decrypt</a></li>
+        <li>SpaceX moves the Moon ahead of Mars (Feb 2026): <a href="https://www.nbcnews.com/science/space/spacex-prioritizes-moon-before-mars-musk-says-rcna258168" target="_blank" rel="noopener">NBC News</a>, <a href="https://www.foxbusiness.com/technology/musk-says-spacex-shifting-focus-self-growing-city-moon-before-mars-push" target="_blank" rel="noopener">Fox Business</a></li>
+        <li>Mars solar conjunction and the command moratorium: <a href="https://www.jpl.nasa.gov/news/for-moratorium-on-sending-commands-to-mars-blame-the-sun" target="_blank" rel="noopener">NASA JPL</a></li>
+        <li>OpenAI&ndash;Hugging Face incident: <a href="https://techcrunch.com/2026/07/21/openai-says-hugging-face-was-breached-by-its-pre-release-models/" target="_blank" rel="noopener">TechCrunch</a>, <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener">OpenAI</a>, <a href="https://www.cnbc.com/2026/08/26/open-ai-hugging-face-hack.html" target="_blank" rel="noopener">CNBC</a>, <a href="https://en.wikipedia.org/wiki/OpenAI%E2%80%93HuggingFace_incident" target="_blank" rel="noopener">Wikipedia</a> (dates of the intrusion and the improvised message board)</li>
+        <li>Delay and conjunction figures on sheet 2: computed in the page from J2000 orbital elements (coplanar approximation).</li>
+        <li>Environment, algorithms and every result on this site: <a href="https://github.com/I-can-t-login/RedSilence" target="_blank" rel="noopener">github.com/I-can-t-login/RedSilence</a> (<code>benchmark.py</code>, 30 seeds per condition).</li>
+      </ul>
+      <p class="muted small">Known simplifications in the test world: a 20&times;20 grid with 4 rovers and 48 single-layer slots; construction is abstracted (one action per brick); the radio is one-hop with a 6-cell range and no line-of-sight model; energy, night, scouts and beacons are not modelled; blackouts are compressed in time.</p>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<div class="notes-panel" id="notesPanel" hidden><p class="np-k">Speaker notes</p><p id="notesText"></p></div>
+<p class="keyhint" id="keyhint">&larr; &rarr; sheets &middot; N notes &middot; F full screen &middot; T theme</p>
+
+<script src="js/config.js"></script>
+<script src="js/orbit.js"></script>
+<script src="js/app.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/results.js"></script>
+<script src="js/demo.js"></script>
+</body>
+</html>
