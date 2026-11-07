@@ -23,6 +23,8 @@ PYTHONPATH=. python3 smoke.py
 
 ## First-iteration caveats
 
+*(Written for environment v0.1. The baselines and our algorithm now exist: see "Algorithms (v0.2)" below.)*
+
 This is the environment only, not a result-producing baseline suite. The default blueprint is currently 48 one-layer slots; layered construction is supported via explicit `BuildSlot` targets and tested. Movement is Manhattan-grid with no path planner; there is no energy, terrain visibility occlusion, or material inventory beyond a single carried unit. `step` does not execute agents or create their outboxes; the caller supplies actions and messages.
 
 The environment intentionally makes global construction progress hidden. Agents receive local views, so benchmark orchestration should not pass the omniscient `env.placed` set to an agent.
@@ -50,6 +52,7 @@ PYTHONPATH=. python3 demo.py all --trace                # run every scene; write
 | `mars_swarm/agents/resilient/` | **Our method** (Implementation spec A1–A18): `records.py` (signed records, G-Set evidence log), `coordination.py` (HRW, phi-accrual, Hungarian, pre-assignment), `earth.py` (signed envelope, STOP/RESUME, delayed uplink), `policy.py` |
 | `mars_swarm/harness.py` | Runs one episode: fault injection, Earth, metrics from the true state, optional trace. `METHODS` is the method registry |
 | `evaluate.py` | Sweep plus the automatic consistency checks; writes `results/summary.csv` and `results/runs.json` |
+| `benchmark.py` | Full benchmark: 4 experiments, 17 metrics, 19 metric-validity checks, paired bootstrap statistics; writes `results/benchmark/REPORT.md`, `metrics.csv` and `runs.json` |
 | `demo.py` | The spec's test scenes, side by side for every method; `--trace` writes `results/traces/<scene>/<method>.json` |
 
 **Red line.** A policy's `act()` receives only its own `Observation` (inbox and tick included). Its constructor receives only `Mission`, the static briefing: map size, team, stations, blueprint, sensing radius, seed and message limit.
@@ -87,7 +90,7 @@ The harness also removes the link status that `observe()` exposes, so rovers lea
 
 ## Results (`evaluate.py`, mode B, 30 seeds, 4 rovers, 48 slots, 600-step cap)
 
-| Method | L=0 makespan | L=200 makespan | Wasted trips | Simultaneous chasing | Idle | Messages |
+| Method | L=0 makespan | L=200 makespan | Wasted trips (per run) | Simultaneous chasing (rover-ticks per run) | Idle | Messages (per run) |
 |---|---|---|---|---|---|---|
 | R0 | 437.4 | 437.4 | 54.7 | 664 | 12.2% | 0 |
 | B1 | 438.2 | 437.4 | 15.9 → 54.7 | 304 → 664 | 13.6% | 1,750 |
@@ -99,7 +102,7 @@ The harness also removes the link status that `observe()` exposes, so rovers lea
 Arrows show L = 0 → 200 where the value changes with L.
 
 - Every method except SW finishes all 30 seeds at every L. SW drops to 71%, 37% and 0% completion at L = 100, 150 and 200.
-- **Ours is the fastest on all 30 of 30 seeds**: about 30 ticks faster than R0 and B1 and about 37 faster than B2 (roughly 7–8%). It cuts wasted trips by more than 90% and simultaneous chasing by about 90%. It uses about 37% fewer messages than B1, and it does not slow down when the radio disappears completely (L = 200).
+- **At L = 50, ours is the fastest on all 30 of 30 seeds**: about 30 ticks faster than R0 and B1 and about 37 faster than B2 (roughly 7–8%). It cuts wasted trips by more than 90% and simultaneous chasing by about 90%. It uses about 37% fewer messages than B1, and it does not slow down when the radio disappears completely (L = 200).
 
 Failure scenes (`demo.py`, seed 0):
 
@@ -182,19 +185,20 @@ Also in our favour:
 - **Fewer messages than the radio-based baselines:** 23 per brick against 36.5 for B1 and R1 and 48 for SW.
 - **Work rate while the radio is down:** 1.03× the online rate, against 0.04× for stop-and-wait.
 
-### Metric definitions
+### Metric definitions: what each one shows
 
-| Metric | Better | Definition |
-|---|---|---|
-| Perfect mission | higher | Every buildable slot built, 0 rule violations, 0 false beliefs (pass/fail per run) |
-| Makespan | lower | Ticks until every buildable slot is built; unfinished runs count as the 600-tick cap |
-| Progress AUC | higher | Mean completion over a fixed 600-tick horizon, counting Earth-allowed slots only |
-| Wasted trips per brick | lower | Times a rover's target was built by another rover while it was heading there, per brick |
-| Duplicate pursuit per brick | lower | Rover-ticks spent by 2 or more rovers chasing the same slot, per brick |
-| Idle share | lower | Share of alive rover-ticks with no move, pickup or placement |
-| Rule violations | lower | Bricks placed in Earth-forbidden cells or after a delivered STOP |
-| Driving under STOP | lower | Share of rover-ticks under a delivered STOP in which the rover still moved |
-| Work rate during outage | higher | Bricks per rover-tick with radio down ÷ bricks per rover-tick with radio up |
+| Metric | Better | How it is measured | What it shows about Red Silence |
+|---|---|---|---|
+| **Perfect mission** | higher | Pass/fail per run: every buildable slot built before the cap, 0 rule violations, and no rover ends up believing an unbuilt slot is built | The headline test of the track's goal: the team finishes the shared blueprint *correctly and safely*, not just mostly. 100% at every outage level means losing communication never costs the mission |
+| **Makespan** | lower | Ticks until every buildable slot is built; unfinished runs count as the 600-tick cap | How fast the shared goal is reached. Ours finishing first even with no radio shows its coordination doesn't depend on messages |
+| **Progress AUC** | higher | Mean completion over a fixed 600-tick horizon, counting Earth-allowed slots only (1.0 = done instantly) | Whether building keeps moving the whole time, not just the end result. A higher curve means work continues steadily through blackouts |
+| **Wasted trips per brick** | lower | Times a rover was heading to a slot that another rover built first, per brick placed | Duplicate work caused by stale knowledge, the main cost of losing communication. Near zero for ours, even with no radio, because work is split by leases, rendezvous hashing and pre-assigned strips rather than by messages |
+| **Duplicate pursuit per brick** | lower | Rover-ticks spent by 2 or more rovers chasing the same slot at once, per brick | Coordination conflicts. Shows rovers make independent decisions that don't collide |
+| **Idle share** | lower | Share of alive rover-ticks with no move, pickup or placement | Whether rovers keep working instead of waiting on each other or on Earth |
+| **Rule violations** | lower | Bricks placed in an Earth-forbidden cell or after a delivered STOP | Bounded autonomy: rovers act alone but never cross Earth's signed boundary. Ours is always 0 |
+| **Driving under STOP** | lower | Share of rover-ticks under a delivered STOP in which a rover still moved | A STOP really stops everything, at once, for every rover, including those that only heard it by relay |
+| **Work rate during outage** | higher | Bricks per rover-tick while radio is down ÷ bricks per rover-tick while it is up (1.0 = unaffected) | The track's core ask measured directly: do agents *keep working* when communication fails? Ours ≈ 1.0, while stop-and-wait ≈ 0 |
+| **Messages per brick** | lower | Radio broadcasts per brick placed | Communication cost. Ours needs fewer messages than the auction while coordinating far better |
 
 "Buildable" means Earth allows the slot and no disabled rover is parked on it. All metrics are measured from the true world state, outside the rovers.
 
@@ -216,9 +220,11 @@ The default maps sometimes put a station at the end of a one-lane, dead-end pock
 
 ```json
 {"method": "OURS", "label": "...", "scenario": {...}, "width": 20, "height": 20,
- "rocks": [[x,y],...], "stations": [[x,y],...], "blueprint": [[x,y,layer],...] (index = task id),
+ "rocks": [[x,y],...], "stations": [[x,y],...], "blueprint": [[x,y,layer],...],
  "forbidden": [[x,y],...], "agents": [0,1,2,3], "summary": {metrics}, "series": [completion per tick],
  "frames": [{"t": 0, "earth": true, "local": true, "pos": [[x,y],...], "carry": [0,1,..],
              "alive": [1,..], "stuck": [0,..], "target": [task id or -1,..],
              "placed": [[x,y,layer,by_agent],...], "links": [[sender,receiver],...], "events": [...]}]}
 ```
+
+The position of a slot in `blueprint` is its task id, which is what `target` refers to.
